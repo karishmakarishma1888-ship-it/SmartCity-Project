@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 400px; width: 100%; margin-bottom: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid black; padding: 8px; text-align: center; }
+        img { max-width: 120px; }
+    </style>
+</head>
+<body>
+
+<h2>All Complaints</h2>
+
+<!-- Map showing complaint locations -->
+<div id="map"></div>
+
+<table>
+<tr>
+<th>ID</th>
+<th>Problem Type</th>
+<th>Location</th>
+<th>Description</th>
+<th>Photo</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for complaint in complaints %}
+<tr>
+<td>{{ complaint[0] }}</td>
+<td>{{ complaint[1] }}</td>
+<td>{{ complaint[2] }}</td>
+<td>{{ complaint[3] }}</td>
+<td>
+{% if complaint[4] %}
+<img src="/uploads/{{ complaint[4] }}">
+{% else %}
+No Photo
+{% endif %}
+</td>
+<td>{{ complaint[5] }}</td>
+<td>
+{% if complaint[5] == 'Pending' %}
+<a href="/resolve/{{ complaint[0] }}">Resolve</a>
+{% else %}
+Completed
+{% endif %}
+&nbsp;|&nbsp;
+<a href="/delete/{{ complaint[0] }}">Delete</a>
+</td>
+</tr>
+{% endfor %}
+</table>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Initialize map centered on city
+    var map = L.map('map').setView([17.9787, 79.5941], 13); // Replace with your city center
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Add markers for each complaint
+    {% for complaint in complaints %}
+        {% if complaint[2] %}
+            {% set coords = complaint[2].split(',') %}
+            {% if coords|length == 2 %}
+                var marker = L.marker([{{ coords[0] }}, {{ coords[1] }}]).addTo(map);
+                marker.bindPopup("<b>{{ complaint[1] }}</b><br>{{ complaint[3] }}<br>Status: {{ complaint[5] }}");
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report Complaint</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 400px; width: 100%; margin-top: 10px; }
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input, select, textarea { width: 100%; margin: 5px 0 15px; padding: 8px; }
+        label { font-weight: bold; }
+        button { padding: 10px 20px; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<h2>Submit a Complaint</h2>
+
+<form action="/submit" method="post" enctype="multipart/form-data">
+
+    <label for="problem_type">Select Problem Type:</label>
+    <select name="problem_type" id="problem_type" required>
+        <option value="">--Select--</option>
+        <option value="Garbage">Garbage</option>
+        <option value="Water">Water</option>
+        <option value="Road Damage">Road Damage</option>
+        <option value="Electricity">Electricity</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <label for="location">Location (click on map):</label>
+    <input type="text" id="location" name="location" readonly required>
+
+    <div id="map"></div>
+
+    <label for="description">Describe the problem:</label>
+    <textarea name="description" id="description" rows="4" required></textarea>
+
+    <label for="photo">Upload Photo (optional):</label>
+    <input type="file" name="photo" id="photo" accept="image/*">
+
+    <button type="submit">Submit Complaint</button>
+</form>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Initialize the map (center on your city)
+    var map = L.map('map').setView([17.9787, 79.5941], 13); // Replace coordinates with your city center
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    var marker;
+
+    // On map click, place marker and update location input
+    map.on('click', function(e) {
+        var lat = e.latlng.lat.toFixed(6);
+        var lng = e.latlng.lng.toFixed(6);
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+
+        marker = L.marker([lat, lng]).addTo(map);
+        document.getElementById('location').value = lat + "," + lng;
+    });
+</script>
+
+</body>
+</html>
